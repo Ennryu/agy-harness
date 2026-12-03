@@ -1,33 +1,32 @@
 # Personal Agent Harness (Conductor Rules)
 
-Unified routing and workflow rules coordinating your installed Antigravity stack (`agy-fast`, `code-review-graph`, `serena`, `rtk`, `ponytail`, `gauntlet`, `impeccable`).
+Unified routing and conflict-resolution rules coordinating your 8-tool Antigravity stack (`agy-harness`, `agy-fast`, `code-review-graph`, `serena`, `rtk`, `ponytail`, `gauntlet`, `impeccable`).
 
-## 1. Workflow & Scope Gate
+## 1. Workflow & Scope Gate (No Rule Clashes)
 
-Pick the lightest workflow that fits the task:
-
-- **Small / standard code change** → follow **Ponytail** discipline (smallest complete change, check callers/tests, zero unrequested abstractions).
-- **Large / architectural / ambiguous multi-step change** → invoke **`gauntlet`** skill (`brainstorm → spec → worktree → implement → test → PR`).
-- **Frontend / UI / UX / design system task** → invoke **`impeccable`** skill.
-- **Code review / repo audit** → use **`ponytail-review`** or **`ponytail-audit`**, backed by **`code-review-graph`** for impact radius and affected flows.
-
-## 2. Unified Tool Routing (No Overlap)
-
-When multiple tools could do a job, follow this precedence:
-
-| Need | Primary Tool | Fallback / Notes |
+| Task Type | Process Owner | Code Discipline |
 | :--- | :--- | :--- |
-| Repo map, impact radius, affected flows, PR diff review | `code-review-graph` | Source wins if graph is stale; run `code-review-graph build` if missing |
-| Exact LSP symbol lookup, references, semantic symbol edit | `serena` | Use for cross-file symbol precision instead of grepping blind |
-| `>=2` text/regex/glob/git searches | `agy-fast` `batch_search` | Pack all same-turn queries in 1 call (`<=8.8 KB`) |
-| Large unknown file (`>800` lines) or `>=3` unknown files | `agy-fast` `quick_outline` | Then fetch exact ranges via parallel `read_file` |
-| `1–2` files (`<=800` lines) or known line ranges | Built-in `read_file` | Parallel calls, zero cloud review |
-| `>=2` hunks, `>=2` files, or edit + inline verify | `agy-fast` `apply_edits` | Omit line bounds on unique blocks; `bestEffort: true` for `>=3` files |
-| `>=2` checks or noisy (`>10 KB`) command | `agy-fast` `run_checks` | `outputMode: "compact"` default |
-| Single short shell command | Built-in `run_command` | Output auto-condensed by `rtk` `PreToolUse` hook |
+| **Small / normal coding or bug fix** | `ponytail` (no unrequested specs/worktrees) | `ponytail` (smallest complete diff, check callers/tests) |
+| **Large / architectural / multi-step task** | `gauntlet` (`brainstorm → spec → worktree → test → PR`) | `ponytail` applies *inside* implementation (clean minimal code, never skip `gauntlet` gates) |
+| **Frontend / UI / UX / design task** | `impeccable` (owns visual craft, UX, accessibility) | `ponytail` applies to code structure (reuse tokens/components, no bloated wrappers; never cut UI craft) |
+| **Code review / repo audit** | `ponytail-review` / `ponytail-audit` | Backed by `code-review-graph` for impact radius & affected flows |
 
-## 3. Verification & Hygiene
+## 2. Unified Tool Routing (Strict Precedence)
+
+| Need | Primary Tool | When to Use / Conflict Rule |
+| :--- | :--- | :--- |
+| Repo map, impact radius, affected flows, PR diff review | `code-review-graph` | Use first when a graph exists or repo is large; for small targeted lookups without a graph, skip building and use `agy-fast` / `read_file`. Source always wins over stale graph. |
+| Type-aware LSP symbol lookup, references, semantic rename | `serena` | Use when you need cross-file LSP precision instead of blind grep. |
+| `>=2` text/regex/glob/git searches | `agy-fast` `batch_search` | Pack all same-turn queries in 1 call (`<=8.8 KB`). |
+| Large unknown file (`>800` lines) or `>=3` unknown files | `agy-fast` `quick_outline` | Then fetch exact line ranges via parallel `read_file`. |
+| `1–2` files (`<=800` lines) or known line ranges | Built-in `read_file` | Parallel calls, zero cloud review. |
+| Multi-hunk / multi-file edits or edit + inline verify | `agy-fast` `apply_edits` | Use for batch edits once targets are known; omit bounds on unique blocks; `bestEffort: true` for `>=3` files. |
+| `>=2` independent checks (lint/typecheck/test) or noisy `>10 KB` output | `agy-fast` `run_checks` | Beats chaining inside `run_command` (runs concurrently, `outputMode: "compact"`). |
+| Single short command or coupled `&&` pipeline | Built-in `run_command` | Auto-condensed by `rtk` `PreToolUse` hook (no conflict with `agy-fast` `SessionStart` hook). |
+
+## 3. Verification & Context Hygiene
 
 - Verify every non-trivial change with a targeted test, lint, or typecheck before reporting done.
+- Respect multimodal cache hygiene: for `impeccable` screenshots, direct image reads are fine for `1–2` shots in `<150k`-token sessions; delegate bulk QA/screenshot audits or `>150k` sessions to a read-only subagent.
 - Keep replies concise; end coding replies with what was skipped/not checked and any risk.
-- Suggest `/compact` past ~150k context tokens; delegate bulk screenshot/QA scans to read-only subagents.
+- Suggest `/compact` past ~150k context tokens.
