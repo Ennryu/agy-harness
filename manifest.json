@@ -1,0 +1,62 @@
+{
+  "name": "agy-harness",
+  "version": "0.1.0",
+  "plugins": [
+    {
+      "name": "agy-harness",
+      "role": "Unified conductor rules for the personal harness",
+      "source": "local:symlink",
+      "required": true
+    },
+    {
+      "name": "agy-fast",
+      "role": "Batched search, outline, atomic edits, concurrent checks, SessionStart snapshot",
+      "source": "https://github.com/INK-Q/agy-fast",
+      "installCmd": "curl -fsSL https://raw.githubusercontent.com/INK-Q/agy-fast/main/install.sh | sh",
+      "required": true
+    },
+    {
+      "name": "code-review-graph",
+      "role": "Tree-sitter code knowledge graph MCP server for impact analysis & reviews",
+      "binary": "code-review-graph",
+      "required": true
+    },
+    {
+      "name": "serena",
+      "role": "LSP-backed semantic symbol search, references, and editing MCP server",
+      "binary": "serena",
+      "required": true
+    },
+    {
+      "name": "rtk",
+      "role": "PreToolUse hook to rewrite & condense noisy shell command output",
+      "binary": "rtk",
+      "required": true
+    },
+    {
+      "name": "ponytail",
+      "role": "Lazy senior dev discipline rule and audit/review skills",
+      "required": true
+    }
+  ],
+  "skills": [
+    {
+      "name": "impeccable",
+      "path": "~/.gemini/skills/impeccable",
+      "role": "Frontend UI/UX design, audit, and polish"
+    },
+    {
+      "name": "gauntlet",
+      "path": "~/.agents/skills/gauntlet",
+      "role": "Structured workflow for large/complex tasks (brainstorm -> spec -> worktree -> PR)"
+    }
+  ],
+  "binaries": [
+    { "name": "agy", "required": true },
+    { "name": "node", "minMajor": 20, "required": true },
+    { "name": "rg", "required": false },
+    { "name": "rtk", "required": true },
+    { "name": "code-review-graph", "required": true },
+    { "name": "serena", "required": true }
+  ]
+}
