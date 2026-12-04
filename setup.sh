@@ -159,7 +159,7 @@ cmd_install() {
   if ! command -v ast-grep >/dev/null 2>&1; then
     if command -v npm >/dev/null 2>&1; then
       echo "Installing ast-grep..."
-      npm install -g @ast-grep/cli
+      npm install -g --prefix "${HOME}/.local" @ast-grep/cli
     else
       warn "npm not found; install ast-grep manually (https://ast-grep.github.io)"
     fi
@@ -184,7 +184,8 @@ cmd_install() {
     local pi_dir="${HOME}/pi-agent-config"
     if [ ! -d "$pi_dir" ]; then
       echo "Cloning pi-agent-config for gauntlet skill..."
-      git clone https://github.com/Ennryu/pi-agent-config.git "$pi_dir"
+      git clone https://github.com/Ennryu/pi-agent-config.git "$pi_dir" \
+        || warn "pi-agent-config clone failed; clone manually to ${pi_dir} for gauntlet skill"
     fi
     if [ -d "${pi_dir}/skills/gauntlet" ]; then
       mkdir -p "${HOME}/.agents"

@@ -2,13 +2,27 @@
 set -euo pipefail
 
 # agy-harness test suite
-# Usage: ./test.sh [--live]
+# Usage: ./test.sh [--live] [--install]
 #   (default) : offline repo integrity + isolated $HOME smoke tests
 #   --live    : also verify the current machine's installed harness stack
+#   --install : also run full ./setup.sh install in an isolated temp $HOME (uses network)
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REAL_HOME="$HOME"
+export PATH="${HOME}/.local/bin:${HOME}/go/bin:${PATH}"
+
 LIVE=false
-[ "${1:-}" = "--live" ] && LIVE=true
+INSTALL=false
+for arg in "$@"; do
+  case "$arg" in
+    --live)    LIVE=true ;;
+    --install) INSTALL=true ;;
+    *)
+      echo "Usage: $0 [--live] [--install]"
+      exit 1
+      ;;
+  esac
+done
 
 PASS=0
 FAIL=0
@@ -121,6 +135,52 @@ if [ "$LIVE" = true ]; then
     pass "live: all manifest skills have SKILL.md"
   else
     fail "live: all manifest skills have SKILL.md"
+  fi
+fi
+
+# 6. Isolated end-to-end install test (--install, uses network)
+if [ "$INSTALL" = true ]; then
+  echo "=== isolated install test ==="
+  INSTALL_HOME="$(mktemp -d)"
+  trap 'rm -rf "$TMP_HOME" "$INSTALL_HOME"' EXIT
+
+  mkdir -p "${INSTALL_HOME}/.gemini/antigravity-cli"
+  cat > "${INSTALL_HOME}/.gemini/antigravity-cli/settings.json" <<'EOF'
+{
+  "customKey": "keep-me",
+  "permissions": {
+    "allow": ["command(custom-tool)"]
+  }
+}
+EOF
+
+  INSTALL_LOG="${INSTALL_HOME}/install.log"
+  if HOME="$INSTALL_HOME" \
+    GIT_TERMINAL_PROMPT=0 \
+    GIT_CONFIG_GLOBAL="${REAL_HOME}/.gitconfig" \
+    GH_CONFIG_DIR="${REAL_HOME}/.config/gh" \
+    bash "${REPO_DIR}/setup.sh" install </dev/null >"$INSTALL_LOG" 2>&1; then
+    pass "install: ./setup.sh install + doctor succeeded in isolated HOME"
+  else
+    fail "install: ./setup.sh install + doctor succeeded in isolated HOME"
+    tail -n 20 "$INSTALL_LOG" >&2 || true
+  fi
+
+  if node -e '
+    const fs = require("fs");
+    const [src, dst] = process.argv.slice(1);
+    const defaults = JSON.parse(fs.readFileSync(src, "utf8"));
+    const merged = JSON.parse(fs.readFileSync(dst, "utf8"));
+    if (merged.customKey !== "keep-me") throw new Error("lost user customKey");
+    const allow = merged.permissions?.allow || [];
+    if (!allow.includes("command(custom-tool)")) throw new Error("lost user allow entry");
+    for (const entry of defaults.permissions?.allow || []) {
+      if (!allow.includes(entry)) throw new Error(`missing default allow: ${entry}`);
+    }
+  ' "${REPO_DIR}/config/settings.json" "${INSTALL_HOME}/.gemini/antigravity-cli/settings.json"; then
+    pass "install: settings.json merge preserved user keys and added defaults"
+  else
+    fail "install: settings.json merge preserved user keys and added defaults"
   fi
 fi
 

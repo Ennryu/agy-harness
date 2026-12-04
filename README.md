@@ -16,7 +16,7 @@ Or from a local clone:
 ./setup.sh install    # Install & enable entire stack + run doctor
 ./setup.sh doctor     # Health check binaries, plugins, skills, strict validation
 ./setup.sh uninstall  # Unlink agy-harness plugin only
-./test.sh             # Run repo & isolated smoke tests (--live to also test this machine)
+./test.sh             # Run repo & isolated smoke tests (--live, --install)
 ```
 
 After `install`, start a **new `agy` session** so Antigravity loads all hooks, MCP servers, and [rules/AGENTS.md](rules/AGENTS.md).
