@@ -37,6 +37,12 @@
       "name": "gauntlet",
       "path": "~/.agents/skills/gauntlet",
       "role": "Structured workflow for large/complex tasks (brainstorm -> spec -> worktree -> PR)"
+    },
+    {
+      "name": "open-code-review",
+      "path": "~/.gemini/config/skills/open-code-review",
+      "source": "https://github.com/alibaba/open-code-review",
+      "role": "Structured PR and git diff code review skill"
     }
   ],
   "binaries": [
@@ -44,6 +50,7 @@
     { "name": "node", "minMajor": 20, "required": true },
     { "name": "rg", "required": false },
     { "name": "rtk", "required": true },
-    { "name": "ast-grep", "required": true }
+    { "name": "ast-grep", "required": true },
+    { "name": "agm", "required": false }
   ]
 }

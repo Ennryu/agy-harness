@@ -10,8 +10,8 @@ DEFAULT_CLONE_DIR="${AGY_HARNESS_DIR:-${HOME}/agy-harness}"
 PLUGINS_DIR="${HOME}/.gemini/config/plugins"
 LINK_PATH="${PLUGINS_DIR}/agy-harness"
 
-# Ensure ~/.local/bin is in PATH for rtk / agy
-export PATH="${HOME}/.local/bin:${PATH}"
+# Ensure ~/.local/bin and ~/go/bin are in PATH for rtk / agy / agm
+export PATH="${HOME}/.local/bin:${HOME}/go/bin:${PATH}"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -71,6 +71,7 @@ cmd_doctor() {
   check_bin rg false
   check_bin rtk true || errors=$((errors + 1))
   check_bin ast-grep true || errors=$((errors + 1))
+  check_bin agm false
 
   # 2. Plugins
   for p in agy-harness agy-fast rtk ponytail; do
@@ -94,6 +95,13 @@ cmd_doctor() {
     ok "skill: gauntlet (${HOME}/.agents/skills/gauntlet)"
   else
     warn "skill: gauntlet (not found at ${HOME}/.agents/skills/gauntlet)"
+  fi
+  if [ -d "${HOME}/.gemini/config/skills/open-code-review" ]; then
+    ok "skill: open-code-review (${HOME}/.gemini/config/skills/open-code-review)"
+  elif [ -d "${HOME}/.gemini/skills/open-code-review" ]; then
+    ok "skill: open-code-review (${HOME}/.gemini/skills/open-code-review)"
+  else
+    warn "skill: open-code-review (not found in ~/.gemini/config/skills or ~/.gemini/skills)"
   fi
 
   # 4. Validate agy-harness plugin manifest strictly
@@ -182,7 +190,36 @@ cmd_install() {
     fi
   fi
 
-  # 8. Enable all installed plugins via agy CLI
+  # 8. open-code-review skill (alibaba/open-code-review, skill only)
+  if [ ! -d "${HOME}/.gemini/config/skills/open-code-review" ] && [ ! -d "${HOME}/.gemini/skills/open-code-review" ] && command -v npx >/dev/null 2>&1; then
+    echo "Installing open-code-review skill..."
+    npx -y skills add alibaba/open-code-review --skill open-code-review -a antigravity -g -y \
+      || warn "open-code-review skill auto-install failed; run 'npx skills add alibaba/open-code-review --skill open-code-review -a antigravity -g -y' manually"
+  fi
+
+  # 9. agm (Antigravity multi-account switcher & quota CLI)
+  if ! command -v agm >/dev/null 2>&1; then
+    if command -v go >/dev/null 2>&1; then
+      echo "Installing agm..."
+      go install github.com/shyim/agm@latest
+      local gobin
+      gobin="$(go env GOBIN)"
+      [ -z "$gobin" ] && gobin="$(go env GOPATH)/bin"
+      if [ -x "${gobin}/agm" ]; then
+        mkdir -p "${HOME}/.local/bin"
+        ln -sf "${gobin}/agm" "${HOME}/.local/bin/agm"
+        ok "Installed agm -> ~/.local/bin/agm"
+      fi
+    else
+      warn "agm skipped (go not installed; install Go or download from https://github.com/shyim/agm/releases)"
+    fi
+  fi
+  if command -v agm >/dev/null 2>&1 && command -v fish >/dev/null 2>&1; then
+    mkdir -p "${HOME}/.config/fish/completions"
+    agm completion fish > "${HOME}/.config/fish/completions/agm.fish"
+  fi
+
+  # 10. Enable all installed plugins via agy CLI
   if command -v agy >/dev/null 2>&1; then
     for p in agy-harness agy-fast rtk ponytail; do
       if [ -d "${PLUGINS_DIR}/${p}" ]; then
