@@ -1,6 +1,6 @@
 {
   "name": "agy-harness",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "plugins": [
     {
       "name": "agy-harness",
@@ -13,18 +13,6 @@
       "role": "Batched search, outline, atomic edits, concurrent checks, SessionStart snapshot",
       "source": "https://github.com/INK-Q/agy-fast",
       "installCmd": "curl -fsSL https://raw.githubusercontent.com/INK-Q/agy-fast/main/install.sh | sh",
-      "required": true
-    },
-    {
-      "name": "code-review-graph",
-      "role": "Tree-sitter code knowledge graph MCP server for impact analysis & reviews",
-      "binary": "code-review-graph",
-      "required": true
-    },
-    {
-      "name": "serena",
-      "role": "LSP-backed semantic symbol search, references, and editing MCP server",
-      "binary": "serena",
       "required": true
     },
     {
@@ -56,7 +44,6 @@
     { "name": "node", "minMajor": 20, "required": true },
     { "name": "rg", "required": false },
     { "name": "rtk", "required": true },
-    { "name": "code-review-graph", "required": true },
-    { "name": "serena", "required": true }
+    { "name": "ast-grep", "required": true }
   ]
 }

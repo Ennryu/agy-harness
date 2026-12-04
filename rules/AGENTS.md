@@ -1,6 +1,6 @@
 # Personal Agent Harness (Conductor Rules)
 
-Unified routing and conflict-resolution rules coordinating your 8-tool Antigravity stack (`agy-harness`, `agy-fast`, `code-review-graph`, `serena`, `rtk`, `ponytail`, `gauntlet`, `impeccable`).
+Unified routing and conflict-resolution rules coordinating your 7-tool lightweight Antigravity stack (`agy-harness`, `agy-fast`, `ast-grep`, `rtk`, `ponytail`, `gauntlet`, `impeccable`).
 
 ## 1. Workflow & Scope Gate (No Rule Clashes)
 
@@ -9,14 +9,14 @@ Unified routing and conflict-resolution rules coordinating your 8-tool Antigravi
 | **Small / normal coding or bug fix** | `ponytail` (no unrequested specs/worktrees) | `ponytail` (smallest complete diff, check callers/tests) |
 | **Large / architectural / multi-step task** | `gauntlet` (`brainstorm → spec → worktree → test → PR`) | `ponytail` applies *inside* implementation (clean minimal code, never skip `gauntlet` gates) |
 | **Frontend / UI / UX / design task** | `impeccable` (owns visual craft, UX, accessibility) | `ponytail` applies to code structure (reuse tokens/components, no bloated wrappers; never cut UI craft) |
-| **Code review / repo audit** | `ponytail-review` / `ponytail-audit` | Backed by `code-review-graph` for impact radius & affected flows |
+| **Code review / repo audit** | `ponytail-review` / `ponytail-audit` | Backed by `agy-fast` (`batch_search` `git` + `text`) and `ast-grep` for callers & impact |
 
 ## 2. Unified Tool Routing (Strict Precedence)
 
 | Need | Primary Tool | When to Use / Conflict Rule |
 | :--- | :--- | :--- |
-| Repo map, impact radius, affected flows, PR diff review | `code-review-graph` | Use first when a graph exists or repo is large; for small targeted lookups without a graph, skip building and use `agy-fast` / `read_file`. Source always wins over stale graph. |
-| Type-aware LSP symbol lookup, references, semantic rename | `serena` | Use when you need cross-file LSP precision instead of blind grep. |
+| AST-aware symbol lookup, callers, structural refactor | `ast-grep` | Zero-daemon Rust CLI via `run_command` when text grep is noisy; confirm cross-file types with the project typechecker (`tsc`, `pyright`, `go vet`). |
+| Repo map, PR diff review, impact radius | `agy-fast` `batch_search` | Combine `git` (`diff --stat`) + `text` caller search with `ponytail-review` — always fresh from source, no stale graph. |
 | `>=2` text/regex/glob/git searches | `agy-fast` `batch_search` | Pack all same-turn queries in 1 call (`<=8.8 KB`). |
 | Large unknown file (`>800` lines) or `>=3` unknown files | `agy-fast` `quick_outline` | Then fetch exact line ranges via parallel `read_file`. |
 | `1–2` files (`<=800` lines) or known line ranges | Built-in `read_file` | Parallel calls, zero cloud review. |

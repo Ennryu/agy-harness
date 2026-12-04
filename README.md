@@ -4,7 +4,7 @@ Personal Google Antigravity agent harness that unifies your installed tools into
 
 ## One-Script Install (Fresh Machine)
 
-Requires `git`, `curl`, `node >= 20`, and `agy` CLI (`uv` is auto-installed if missing):
+Requires `git`, `curl`, `node >= 20`, and `agy` CLI:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Ennryu/agy-harness/main/setup.sh | bash
@@ -27,8 +27,7 @@ After `install`, start a **new `agy` session** so Antigravity loads all hooks, M
 | **Conductor** | `agy-harness` (this repo) | Unified routing & workflow escalation rules | Symlink to `~/.gemini/config/plugins/agy-harness` |
 | **Speed & Tokens** | `agy-fast` | Batched search/outline/edits/checks + `SessionStart` snapshot | Official `install.sh` |
 | **Shell Hygiene** | `rtk` | `PreToolUse` hook condensing noisy `run_command` output | Official `install.sh` + `rtk init -g --agent antigravity` |
-| **Code Intelligence** | `code-review-graph` | Tree-sitter knowledge graph for impact radius & affected flows | `uv tool install code-review-graph` + plugin config |
-| **Semantic LSP** | `serena` | Exact LSP symbol lookup, references, and symbol-level edits | `uv tool install --python 3.13 serena-agent` + plugin config |
+| **AST Search & Refactor** | `ast-grep` | Zero-daemon Rust CLI for AST-aware symbol search & structural edits | `npm install -g @ast-grep/cli` |
 | **Discipline** | `ponytail` | Smallest-complete-change rule + review/audit/debt skills | `agy plugin install DietrichGebert/ponytail` |
 | **Big Tasks** | `gauntlet` | Structured `brainstorm → spec → worktree → implement → test → PR` | Clones `Ennryu/pi-agent-config` + symlinks skill |
 | **Frontend UI** | `impeccable` | UI/UX design, critique, audit, polish, and tokens | `npx impeccable install` |

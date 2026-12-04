@@ -1,8 +1,8 @@
 {
   "name": "agy-harness",
   "displayName": "agy-harness",
-  "version": "0.1.0",
-  "description": "Personal Antigravity agent harness unifying agy-fast, code-review-graph, serena, rtk, ponytail, gauntlet, and impeccable.",
+  "version": "0.2.0",
+  "description": "Lightweight personal Antigravity agent harness unifying agy-fast, ast-grep, rtk, ponytail, gauntlet, and impeccable.",
   "license": "MIT",
   "keywords": [
     "harness",

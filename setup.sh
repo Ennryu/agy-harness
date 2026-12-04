@@ -10,7 +10,7 @@ DEFAULT_CLONE_DIR="${AGY_HARNESS_DIR:-${HOME}/agy-harness}"
 PLUGINS_DIR="${HOME}/.gemini/config/plugins"
 LINK_PATH="${PLUGINS_DIR}/agy-harness"
 
-# Ensure ~/.local/bin is in PATH for uv / rtk / code-review-graph / serena / agy
+# Ensure ~/.local/bin is in PATH for rtk / agy
 export PATH="${HOME}/.local/bin:${PATH}"
 
 RED='\033[0;31m'
@@ -49,72 +49,6 @@ check_bin() {
   fi
 }
 
-ensure_uv() {
-  if ! command -v uv >/dev/null 2>&1; then
-    echo "Installing uv..."
-    curl -LsSf https://astral.sh/uv/install.sh | sh
-    export PATH="${HOME}/.local/bin:${PATH}"
-  fi
-}
-
-write_crg_plugin() {
-  local bin_path="$1"
-  local dir="${PLUGINS_DIR}/code-review-graph"
-  mkdir -p "${dir}/rules"
-  cat > "${dir}/plugin.json" <<'EOF'
-{
-  "name": "code-review-graph",
-  "description": "Local-first Tree-sitter code knowledge graph MCP server for impact analysis and reviews"
-}
-EOF
-  cat > "${dir}/mcp_config.json" <<EOF
-{
-  "mcpServers": {
-    "code-review-graph": {
-      "command": "${bin_path}",
-      "args": ["serve"]
-    }
-  }
-}
-EOF
-  cat > "${dir}/rules/AGENTS.md" <<'EOF'
-# Code Intelligence (Serena + code-review-graph)
-
-- Use **code-review-graph** MCP tools first for repo overview, impact radius, affected flows, and PR/change review (`detect_changes_tool`, `get_impact_radius_tool`, `get_review_context_tool`, `query_graph_tool`). If a repo has no graph yet, build it with `code-review-graph build` or fall back to normal search.
-- Use **Serena** MCP tools for exact LSP symbol lookup, finding references, and symbol-level edits instead of reading entire large files.
-- Always verify behavior in actual source before non-trivial edits; source wins over a stale graph.
-EOF
-}
-
-write_serena_plugin() {
-  local bin_path="$1"
-  local dir="${PLUGINS_DIR}/serena"
-  mkdir -p "$dir"
-  cat > "${dir}/plugin.json" <<'EOF'
-{
-  "name": "serena",
-  "description": "LSP-backed semantic symbol search, references, and editing MCP server"
-}
-EOF
-  cat > "${dir}/mcp_config.json" <<EOF
-{
-  "mcpServers": {
-    "serena": {
-      "command": "${bin_path}",
-      "args": [
-        "start-mcp-server",
-        "--context",
-        "claude-code",
-        "--project-from-cwd",
-        "--open-web-dashboard",
-        "false"
-      ]
-    }
-  }
-}
-EOF
-}
-
 cmd_doctor() {
   local errors=0
   echo "=== agy-harness doctor ==="
@@ -136,11 +70,10 @@ cmd_doctor() {
   fi
   check_bin rg false
   check_bin rtk true || errors=$((errors + 1))
-  check_bin code-review-graph true || errors=$((errors + 1))
-  check_bin serena true || errors=$((errors + 1))
+  check_bin ast-grep true || errors=$((errors + 1))
 
   # 2. Plugins
-  for p in agy-harness agy-fast code-review-graph serena rtk ponytail; do
+  for p in agy-harness agy-fast rtk ponytail; do
     if [ -d "${PLUGINS_DIR}/${p}" ]; then
       ok "plugin: ${p}"
     else
@@ -150,13 +83,18 @@ cmd_doctor() {
   done
 
   # 3. Skills
-  for s in "${HOME}/.gemini/skills/impeccable" "${HOME}/.agents/skills/gauntlet"; do
-    if [ -d "$s" ]; then
-      ok "skill: $(basename "$s") ($s)"
-    else
-      warn "skill: $(basename "$s") (not found at $s)"
-    fi
-  done
+  if [ -d "${HOME}/.gemini/config/skills/impeccable" ]; then
+    ok "skill: impeccable (${HOME}/.gemini/config/skills/impeccable)"
+  elif [ -d "${HOME}/.gemini/skills/impeccable" ]; then
+    ok "skill: impeccable (${HOME}/.gemini/skills/impeccable)"
+  else
+    warn "skill: impeccable (not found in ~/.gemini/config/skills or ~/.gemini/skills)"
+  fi
+  if [ -d "${HOME}/.agents/skills/gauntlet" ]; then
+    ok "skill: gauntlet (${HOME}/.agents/skills/gauntlet)"
+  else
+    warn "skill: gauntlet (not found at ${HOME}/.agents/skills/gauntlet)"
+  fi
 
   # 4. Validate agy-harness plugin manifest strictly
   if command -v agy >/dev/null 2>&1; then
@@ -202,43 +140,31 @@ cmd_install() {
     rtk init -g --agent antigravity
   fi
 
-  # 4. code-review-graph (binary + plugin)
-  if ! command -v code-review-graph >/dev/null 2>&1; then
-    ensure_uv
-    echo "Installing code-review-graph..."
-    uv tool install code-review-graph
-  fi
-  if [ ! -d "${PLUGINS_DIR}/code-review-graph" ] && command -v code-review-graph >/dev/null 2>&1; then
-    write_crg_plugin "$(command -v code-review-graph)"
-    ok "Created code-review-graph plugin"
-  fi
-
-  # 5. serena (binary + plugin)
-  if ! command -v serena >/dev/null 2>&1; then
-    ensure_uv
-    echo "Installing serena-agent..."
-    uv tool install --python 3.13 serena-agent
-  fi
-  if [ ! -d "${PLUGINS_DIR}/serena" ] && command -v serena >/dev/null 2>&1; then
-    write_serena_plugin "$(command -v serena)"
-    ok "Created serena plugin"
+  # 4. ast-grep (zero-daemon AST CLI)
+  if ! command -v ast-grep >/dev/null 2>&1; then
+    if command -v npm >/dev/null 2>&1; then
+      echo "Installing ast-grep..."
+      npm install -g @ast-grep/cli
+    else
+      warn "npm not found; install ast-grep manually (https://ast-grep.github.io)"
+    fi
   fi
 
-  # 6. ponytail plugin
+  # 5. ponytail plugin
   if [ ! -d "${PLUGINS_DIR}/ponytail" ] && command -v agy >/dev/null 2>&1; then
     echo "Installing ponytail plugin..."
     agy plugin install https://github.com/DietrichGebert/ponytail
   fi
 
-  # 7. impeccable skill
-  if [ ! -d "${HOME}/.gemini/skills/impeccable" ] && command -v npx >/dev/null 2>&1; then
+  # 6. impeccable skill
+  if [ ! -d "${HOME}/.gemini/config/skills/impeccable" ] && [ ! -d "${HOME}/.gemini/skills/impeccable" ] && command -v npx >/dev/null 2>&1; then
     echo "Installing impeccable skill..."
     npx -y impeccable install -y --providers=antigravity --scope=global \
       || npx -y skills add pbakaus/impeccable -a antigravity -g -y \
       || warn "impeccable auto-install failed; run 'npx impeccable install' manually"
   fi
 
-  # 8. gauntlet skill (from Ennryu/pi-agent-config)
+  # 7. gauntlet skill (from Ennryu/pi-agent-config)
   if [ ! -d "${HOME}/.agents/skills/gauntlet" ]; then
     local pi_dir="${HOME}/pi-agent-config"
     if [ ! -d "$pi_dir" ]; then
@@ -256,9 +182,9 @@ cmd_install() {
     fi
   fi
 
-  # 9. Enable all installed plugins via agy CLI
+  # 8. Enable all installed plugins via agy CLI
   if command -v agy >/dev/null 2>&1; then
-    for p in agy-harness agy-fast code-review-graph serena rtk ponytail; do
+    for p in agy-harness agy-fast rtk ponytail; do
       if [ -d "${PLUGINS_DIR}/${p}" ]; then
         agy plugin enable "$p" >/dev/null 2>&1 || true
       fi
