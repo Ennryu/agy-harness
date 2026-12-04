@@ -31,7 +31,7 @@ After `install`, start a **new `agy` session** so Antigravity loads all hooks, M
 | **Discipline** | `ponytail` | Smallest-complete-change rule + review/audit/debt skills | `agy plugin install DietrichGebert/ponytail` |
 | **Big Tasks** | `gauntlet` | Structured `brainstorm → spec → worktree → implement → test → PR` | Clones `Ennryu/pi-agent-config` + symlinks skill |
 | **Frontend UI** | `impeccable` | UI/UX design, critique, audit, polish, and tokens | `npx impeccable install` |
-| **Code Review** | `open-code-review` | Structured PR & git diff code review skill (`alibaba/open-code-review`) | `npx skills add alibaba/open-code-review --skill open-code-review -a antigravity -g -y` |
+| **Code Review** | `open-code-review-delegate` | Structured PR & git diff code review skill using host agent model (`alibaba/open-code-review`) | `npx skills add alibaba/open-code-review --skill open-code-review-delegate -a antigravity-cli -g -y` |
 | **Account Switcher** | `agm` | Multi-account switcher & quota checker for `agy` / IDE | `go install github.com/shyim/agm@latest` + `~/.local/bin/agm` symlink (optional, requires `go`) |
 
 ## Account Switching (`agm`)

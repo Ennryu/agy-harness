@@ -39,10 +39,10 @@
       "role": "Structured workflow for large/complex tasks (brainstorm -> spec -> worktree -> PR)"
     },
     {
-      "name": "open-code-review",
-      "path": "~/.gemini/config/skills/open-code-review",
+      "name": "open-code-review-delegate",
+      "path": "~/.gemini/config/skills/open-code-review-delegate",
       "source": "https://github.com/alibaba/open-code-review",
-      "role": "Structured PR and git diff code review skill"
+      "role": "Structured PR and git diff code review skill (host-agent delegate mode)"
     }
   ],
   "binaries": [

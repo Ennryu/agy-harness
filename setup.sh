@@ -103,12 +103,12 @@ cmd_doctor() {
   else
     warn "skill: gauntlet (not found at ${HOME}/.agents/skills/gauntlet)"
   fi
-  if [ -d "${HOME}/.gemini/config/skills/open-code-review" ]; then
-    ok "skill: open-code-review (${HOME}/.gemini/config/skills/open-code-review)"
-  elif [ -d "${HOME}/.gemini/skills/open-code-review" ]; then
-    ok "skill: open-code-review (${HOME}/.gemini/skills/open-code-review)"
+  if [ -d "${HOME}/.gemini/config/skills/open-code-review-delegate" ]; then
+    ok "skill: open-code-review-delegate (${HOME}/.gemini/config/skills/open-code-review-delegate)"
+  elif [ -d "${HOME}/.gemini/skills/open-code-review-delegate" ]; then
+    ok "skill: open-code-review-delegate (${HOME}/.gemini/skills/open-code-review-delegate)"
   else
-    warn "skill: open-code-review (not found in ~/.gemini/config/skills or ~/.gemini/skills)"
+    warn "skill: open-code-review-delegate (not found in ~/.gemini/config/skills or ~/.gemini/skills)"
   fi
 
   # 4. Validate agy-harness plugin manifest strictly
@@ -197,11 +197,11 @@ cmd_install() {
     fi
   fi
 
-  # 8. open-code-review skill (alibaba/open-code-review, skill only)
-  if [ ! -d "${HOME}/.gemini/config/skills/open-code-review" ] && [ ! -d "${HOME}/.gemini/skills/open-code-review" ] && command -v npx >/dev/null 2>&1; then
-    echo "Installing open-code-review skill..."
-    npx -y skills add alibaba/open-code-review --skill open-code-review -a antigravity -g -y \
-      || warn "open-code-review skill auto-install failed; run 'npx skills add alibaba/open-code-review --skill open-code-review -a antigravity -g -y' manually"
+  # 8. open-code-review-delegate skill (alibaba/open-code-review, host-agent delegate mode)
+  if [ ! -d "${HOME}/.gemini/config/skills/open-code-review-delegate" ] && [ ! -d "${HOME}/.gemini/skills/open-code-review-delegate" ] && command -v npx >/dev/null 2>&1; then
+    echo "Installing open-code-review-delegate skill..."
+    npx -y skills add alibaba/open-code-review --skill open-code-review-delegate -a antigravity-cli -g -y \
+      || warn "open-code-review-delegate skill auto-install failed; run 'npx skills add alibaba/open-code-review --skill open-code-review-delegate -a antigravity-cli -g -y' manually"
   fi
 
   # 9. agm (Antigravity multi-account switcher & quota CLI)
