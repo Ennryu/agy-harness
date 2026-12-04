@@ -55,4 +55,5 @@ Add-Content $PROFILE 'agm completion powershell | Out-String | Invoke-Expression
 ## Customization
 
 - Edit [rules/AGENTS.md](rules/AGENTS.md) to tune tool precedence or workflow gates (changes apply immediately via symlink on the next session).
+- Edit [config/settings.json](config/settings.json) for portable Antigravity CLI defaults (model, theme, `artifactReviewPolicy`, safe `permissions.allow`; merged non-destructively into `~/.gemini/antigravity-cli/settings.json` on `install`).
 - Update [manifest.json](manifest.json) when adding or removing plugins/skills from your stack.

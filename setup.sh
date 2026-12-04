@@ -219,7 +219,30 @@ cmd_install() {
     agm completion fish > "${HOME}/.config/fish/completions/agm.fish"
   fi
 
-  # 10. Enable all installed plugins via agy CLI
+  # 10. Apply portable Antigravity CLI settings (merge defaults without clobbering local overrides)
+  if [ -f "${REPO_DIR}/config/settings.json" ] && command -v node >/dev/null 2>&1; then
+    local agy_settings="${HOME}/.gemini/antigravity-cli/settings.json"
+    mkdir -p "$(dirname "$agy_settings")"
+    node -e '
+      const fs = require("fs");
+      const [src, dst] = process.argv.slice(1);
+      const defaults = JSON.parse(fs.readFileSync(src, "utf8"));
+      const current = fs.existsSync(dst) ? JSON.parse(fs.readFileSync(dst, "utf8")) : {};
+      const mergedAllow = Array.from(new Set([
+        ...(defaults.permissions?.allow || []),
+        ...(current.permissions?.allow || [])
+      ]));
+      const merged = {
+        ...defaults,
+        ...current,
+        permissions: { ...(defaults.permissions || {}), ...(current.permissions || {}), allow: mergedAllow }
+      };
+      fs.writeFileSync(dst, JSON.stringify(merged, null, 2) + "\n", { mode: 0o600 });
+    ' "${REPO_DIR}/config/settings.json" "$agy_settings"
+    ok "Merged Antigravity CLI settings -> $agy_settings"
+  fi
+
+  # 11. Enable all installed plugins via agy CLI
   if command -v agy >/dev/null 2>&1; then
     for p in agy-harness agy-fast rtk ponytail; do
       if [ -d "${PLUGINS_DIR}/${p}" ]; then

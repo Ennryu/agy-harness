@@ -1,0 +1,25 @@
+{
+  "artifactReviewPolicy": "always-proceed",
+  "colorScheme": "dark",
+  "model": "Gemini 4 Neon (Medium)",
+  "permissions": {
+    "allow": [
+      "command(grep)",
+      "command(which)",
+      "command(ip)",
+      "command(tail)",
+      "command(sysctl)",
+      "command(uname)",
+      "command(ls)",
+      "command(echo)",
+      "command(git clone)",
+      "command(git add)",
+      "command(git fetch)",
+      "command(git commit)",
+      "command(gh)"
+    ]
+  },
+  "queuedMessages": "send-immediately",
+  "runningLightSpeed": "fast",
+  "showThinking": true
+}
