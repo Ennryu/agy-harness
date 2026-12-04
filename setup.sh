@@ -72,6 +72,13 @@ cmd_doctor() {
   check_bin rtk true || errors=$((errors + 1))
   check_bin ast-grep true || errors=$((errors + 1))
   check_bin agm false
+  if command -v agm >/dev/null 2>&1; then
+    if [ -d "${HOME}/.antigravity-agent" ]; then
+      ok "agm: ~/.antigravity-agent/ configured"
+    else
+      warn "agm: ~/.antigravity-agent/ not set up yet (run 'agm login' or 'agm import-cli')"
+    fi
+  fi
 
   # 2. Plugins
   for p in agy-harness agy-fast rtk ponytail; do
