@@ -71,6 +71,7 @@ cmd_doctor() {
   check_bin rg false
   check_bin rtk true || errors=$((errors + 1))
   check_bin ast-grep true || errors=$((errors + 1))
+  check_bin agy-auth false
 
   # 2. Plugins
   for p in agy-harness agy-fast rtk ponytail; do
@@ -197,7 +198,34 @@ cmd_install() {
       || warn "open-code-review-delegate skill auto-install failed; run 'npx skills add alibaba/open-code-review --skill open-code-review-delegate -a antigravity-cli -g -y' manually"
   fi
 
-  # 9. Apply portable Antigravity CLI settings (merge defaults without clobbering local overrides)
+  # 9. agy-auth (multi-account switcher for agy CLI & Desktop)
+  if ! command -v agy-auth >/dev/null 2>&1; then
+    if command -v npm >/dev/null 2>&1; then
+      echo "Installing agy-auth..."
+      npm install -g --prefix "${HOME}/.local" @fikrilal/agy-auth \
+        || warn "agy-auth auto-install failed; run 'npm install -g --prefix ~/.local @fikrilal/agy-auth' manually"
+    else
+      warn "npm not found; install @fikrilal/agy-auth manually"
+    fi
+  fi
+  if command -v agy-auth >/dev/null 2>&1 && command -v fish >/dev/null 2>&1 && [ ! -f "${HOME}/.config/fish/functions/agy.fish" ]; then
+    mkdir -p "${HOME}/.config/fish/functions"
+    cat > "${HOME}/.config/fish/functions/agy.fish" <<'EOF'
+function agy --wraps agy
+  switch "$argv[1]"
+    case auth
+      agy-auth $argv[2..]
+    case list ls add login switch use rotate remove rm alias current status
+      agy-auth $argv
+    case '*'
+      command agy $argv
+  end
+end
+EOF
+    ok "Installed fish wrapper -> ~/.config/fish/functions/agy.fish"
+  fi
+
+  # 10. Apply portable Antigravity CLI settings (merge defaults without clobbering local overrides)
   if [ -f "${REPO_DIR}/config/settings.json" ] && command -v node >/dev/null 2>&1; then
     local agy_settings="${HOME}/.gemini/antigravity-cli/settings.json"
     mkdir -p "$(dirname "$agy_settings")"

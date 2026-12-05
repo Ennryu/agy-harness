@@ -33,6 +33,24 @@ After `install`, start a **new `agy` session** so Antigravity loads all hooks, M
 | **Big Tasks** | `gauntlet` | Structured `brainstorm → spec → worktree → implement → test → PR` | Clones `Ennryu/pi-agent-config` + symlinks skill |
 | **Frontend UI** | `impeccable` | UI/UX design, critique, audit, polish, and tokens | `npx impeccable install` |
 | **Code Review** | `open-code-review-delegate` | Structured PR & git diff code review skill using host agent model (`alibaba/open-code-review`) | `npx skills add alibaba/open-code-review --skill open-code-review-delegate -a antigravity-cli -g -y` |
+| **Account Switcher** | `agy-auth` | Multi-account switcher & quota checker for `agy` CLI & Desktop (Linux/macOS/Windows) | `npm install -g --prefix ~/.local @fikrilal/agy-auth` (optional) |
+
+## Account Switching (`agy-auth`)
+
+```bash
+agy-auth add            # Import current agy / Desktop account
+agy-auth login          # Add an account via Google OAuth
+agy-auth list --live    # List accounts + live status
+agy-auth switch --live  # Interactive account switcher
+agy-auth usage --all    # Show quota usage across all accounts
+```
+
+On **Linux (`fish`)**, `setup.sh` also installs `~/.config/fish/functions/agy.fish` so you can run `agy list`, `agy switch`, `agy login`, `agy add`, `agy rotate`, or `agy auth usage --all` directly without shadowing built-in `agy` commands.
+
+On **Windows** (PowerShell):
+```powershell
+npm install -g @fikrilal/agy-auth
+```
 
 ## Customization
 
