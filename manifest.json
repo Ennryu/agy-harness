@@ -50,7 +50,6 @@
     { "name": "node", "minMajor": 20, "required": true },
     { "name": "rg", "required": false },
     { "name": "rtk", "required": true },
-    { "name": "ast-grep", "required": true },
-    { "name": "agm", "required": false }
+    { "name": "ast-grep", "required": true }
   ]
 }

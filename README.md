@@ -33,25 +33,6 @@ After `install`, start a **new `agy` session** so Antigravity loads all hooks, M
 | **Big Tasks** | `gauntlet` | Structured `brainstorm → spec → worktree → implement → test → PR` | Clones `Ennryu/pi-agent-config` + symlinks skill |
 | **Frontend UI** | `impeccable` | UI/UX design, critique, audit, polish, and tokens | `npx impeccable install` |
 | **Code Review** | `open-code-review-delegate` | Structured PR & git diff code review skill using host agent model (`alibaba/open-code-review`) | `npx skills add alibaba/open-code-review --skill open-code-review-delegate -a antigravity-cli -g -y` |
-| **Account Switcher** | `agm` | Multi-account switcher & quota checker for `agy` / IDE | `go install github.com/shyim/agm@latest` + `~/.local/bin/agm` symlink (optional, requires `go`) |
-
-## Account Switching (`agm`)
-
-```bash
-agm login                            # Add a Google account via browser OAuth
-agm import-cli                       # Import current agy account without re-login
-agm list                             # List accounts + quota summary
-agm switch <email|alias> --target agy
-agm auto-switch                      # Switch to the account with most quota
-```
-
-On **Windows** (PowerShell):
-```powershell
-go install github.com/shyim/agm@latest
-# Optional tab-completion:
-New-Item -ItemType File -Path $PROFILE -Force | Out-Null
-Add-Content $PROFILE 'agm completion powershell | Out-String | Invoke-Expression'
-```
 
 ## Customization
 

@@ -10,8 +10,8 @@ DEFAULT_CLONE_DIR="${AGY_HARNESS_DIR:-${HOME}/agy-harness}"
 PLUGINS_DIR="${HOME}/.gemini/config/plugins"
 LINK_PATH="${PLUGINS_DIR}/agy-harness"
 
-# Ensure ~/.local/bin and ~/go/bin are in PATH for rtk / agy / agm
-export PATH="${HOME}/.local/bin:${HOME}/go/bin:${PATH}"
+# Ensure ~/.local/bin is in PATH for rtk / agy
+export PATH="${HOME}/.local/bin:${PATH}"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -71,14 +71,6 @@ cmd_doctor() {
   check_bin rg false
   check_bin rtk true || errors=$((errors + 1))
   check_bin ast-grep true || errors=$((errors + 1))
-  check_bin agm false
-  if command -v agm >/dev/null 2>&1; then
-    if [ -d "${HOME}/.antigravity-agent" ]; then
-      ok "agm: ~/.antigravity-agent/ configured"
-    else
-      warn "agm: ~/.antigravity-agent/ not set up yet (run 'agm login' or 'agm import-cli')"
-    fi
-  fi
 
   # 2. Plugins
   for p in agy-harness agy-fast rtk ponytail; do
@@ -205,29 +197,7 @@ cmd_install() {
       || warn "open-code-review-delegate skill auto-install failed; run 'npx skills add alibaba/open-code-review --skill open-code-review-delegate -a antigravity-cli -g -y' manually"
   fi
 
-  # 9. agm (Antigravity multi-account switcher & quota CLI)
-  if ! command -v agm >/dev/null 2>&1; then
-    if command -v go >/dev/null 2>&1; then
-      echo "Installing agm..."
-      go install github.com/shyim/agm@latest
-      local gobin
-      gobin="$(go env GOBIN)"
-      [ -z "$gobin" ] && gobin="$(go env GOPATH)/bin"
-      if [ -x "${gobin}/agm" ]; then
-        mkdir -p "${HOME}/.local/bin"
-        ln -sf "${gobin}/agm" "${HOME}/.local/bin/agm"
-        ok "Installed agm -> ~/.local/bin/agm"
-      fi
-    else
-      warn "agm skipped (go not installed; install Go or download from https://github.com/shyim/agm/releases)"
-    fi
-  fi
-  if command -v agm >/dev/null 2>&1 && command -v fish >/dev/null 2>&1; then
-    mkdir -p "${HOME}/.config/fish/completions"
-    agm completion fish > "${HOME}/.config/fish/completions/agm.fish"
-  fi
-
-  # 10. Apply portable Antigravity CLI settings (merge defaults without clobbering local overrides)
+  # 9. Apply portable Antigravity CLI settings (merge defaults without clobbering local overrides)
   if [ -f "${REPO_DIR}/config/settings.json" ] && command -v node >/dev/null 2>&1; then
     local agy_settings="${HOME}/.gemini/antigravity-cli/settings.json"
     mkdir -p "$(dirname "$agy_settings")"
