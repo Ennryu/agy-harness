@@ -1,6 +1,6 @@
 # Personal Agent Harness (Conductor Rules)
 
-Unified routing and conflict-resolution rules coordinating your lightweight Antigravity stack (`agy-harness`, `agy-fast`, `ast-grep`, `rtk`, `ponytail`, `gauntlet`, `impeccable`, `open-code-review-delegate`, `qa-testing-mastery`, `software-testing-playwright`).
+Unified routing and conflict-resolution rules coordinating your lightweight Antigravity stack (`agy-harness`, `agy-fast`, `ast-grep`, `rtk`, `ponytail`, `gauntlet`, `impeccable`, `modern-web-guidance`, `open-code-review-delegate`, `qa-testing-mastery`, `software-testing-playwright`).
 
 ## 1. Workflow & Scope Gate (No Rule Clashes)
 
@@ -8,7 +8,7 @@ Unified routing and conflict-resolution rules coordinating your lightweight Anti
 | :--- | :--- | :--- |
 | **Small / normal coding or bug fix** | `ponytail` (no unrequested specs/worktrees) | `ponytail` (smallest complete diff, check callers/tests) |
 | **Large / architectural / multi-step task** | `gauntlet` (`brainstorm → spec → worktree → test → PR`) | `ponytail` applies *inside* implementation (clean minimal code, never skip `gauntlet` gates) |
-| **Frontend / UI / UX / design task** | `impeccable` (owns visual craft, UX, accessibility) | `ponytail` applies to code structure (reuse tokens/components, no bloated wrappers; never cut UI craft) |
+| **Frontend / UI / UX / design task** | `impeccable` (visual craft, UX, design system) + `modern-web-guidance` (modern HTML/CSS/DOM/a11y/perf patterns & MV3) | `ponytail` applies to code structure (reuse tokens/components, no bloated wrappers; never cut UI craft or required fallbacks) |
 | **QA planning / Playwright E2E & API tests** | `qa-testing-mastery` (QA plan/EP/BVA/RTM/sign-off) + `software-testing-playwright` (Playwright UI/API/mocking/a11y) | `ponytail` applies to test code (lean, deterministic tests; no flaky abstractions) |
 | **Code review / repo audit** | `open-code-review-delegate` (PR/diff) or `ponytail-review` / `ponytail-audit` | Backed by `agy-fast` (`batch_search` `git` + `text`) and `ast-grep` for callers & impact |
 

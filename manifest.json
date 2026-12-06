@@ -25,6 +25,13 @@
       "name": "ponytail",
       "role": "Lazy senior dev discipline rule and audit/review skills",
       "required": true
+    },
+    {
+      "name": "modern-web-guidance",
+      "role": "Modern HTML/CSS/client-side JS best practices & Chrome Extensions MV3 skills (Google Chrome)",
+      "source": "https://github.com/GoogleChrome/modern-web-guidance",
+      "installCmd": "agy plugin install https://github.com/GoogleChrome/modern-web-guidance",
+      "required": true
     }
   ],
   "skills": [

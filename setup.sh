@@ -74,7 +74,7 @@ cmd_doctor() {
   check_bin agy-auth false
 
   # 2. Plugins
-  for p in agy-harness agy-fast rtk ponytail; do
+  for p in agy-harness agy-fast rtk ponytail modern-web-guidance; do
     if [ -d "${PLUGINS_DIR}/${p}" ]; then
       ok "plugin: ${p}"
     else
@@ -172,6 +172,12 @@ cmd_install() {
     agy plugin install https://github.com/DietrichGebert/ponytail
   fi
 
+  # 5b. modern-web-guidance plugin (Google Chrome)
+  if [ ! -d "${PLUGINS_DIR}/modern-web-guidance" ] && command -v agy >/dev/null 2>&1; then
+    echo "Installing modern-web-guidance plugin..."
+    agy plugin install https://github.com/GoogleChrome/modern-web-guidance
+  fi
+
   # 6. impeccable skill
   if [ ! -d "${HOME}/.gemini/config/skills/impeccable" ] && [ ! -d "${HOME}/.gemini/skills/impeccable" ] && command -v npx >/dev/null 2>&1; then
     echo "Installing impeccable skill..."
@@ -258,7 +264,7 @@ EOF
 
   # 11. Enable all installed plugins via agy CLI
   if command -v agy >/dev/null 2>&1; then
-    for p in agy-harness agy-fast rtk ponytail; do
+    for p in agy-harness agy-fast rtk ponytail modern-web-guidance; do
       if [ -d "${PLUGINS_DIR}/${p}" ]; then
         agy plugin enable "$p" >/dev/null 2>&1 || true
       fi
