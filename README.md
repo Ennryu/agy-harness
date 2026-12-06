@@ -33,6 +33,8 @@ After `install`, start a **new `agy` session** so Antigravity loads all hooks, M
 | **Big Tasks** | `gauntlet` | Structured `brainstorm → spec → worktree → implement → test → PR` | Clones `Ennryu/pi-agent-config` + symlinks skill |
 | **Frontend UI** | `impeccable` | UI/UX design, critique, audit, polish, and tokens | `npx impeccable install` |
 | **Code Review** | `open-code-review-delegate` | Structured PR & git diff code review skill using host agent model (`alibaba/open-code-review`) | `npx skills add alibaba/open-code-review --skill open-code-review-delegate -a antigravity-cli -g -y` |
+| **QA Strategy** | `qa-testing-mastery` | End-to-end QA process, test design (EP/BVA/RTM), risk-based sign-off, and Agentic QA + MCP | Bundled in `agy-harness` (`skills/qa-testing-mastery`) |
+| **Playwright E2E/API** | `software-testing-playwright` | Playwright UI/API automation, network mocking, edge cases, XSS, accessibility, and POM | Bundled in `agy-harness` (`skills/software-testing-playwright`) |
 | **Account Switcher** | `agy-auth` | Multi-account switcher & quota checker for `agy` CLI & Desktop (Linux/macOS/Windows) | `npm install -g --prefix ~/.local @fikrilal/agy-auth` (optional) |
 
 ## Account Switching (`agy-auth`)

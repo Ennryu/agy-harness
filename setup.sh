@@ -103,6 +103,14 @@ cmd_doctor() {
   else
     warn "skill: open-code-review-delegate (not found in ~/.gemini/config/skills or ~/.gemini/skills)"
   fi
+  for s in qa-testing-mastery software-testing-playwright; do
+    if [ -f "${LINK_PATH}/skills/${s}/SKILL.md" ]; then
+      ok "skill: ${s} (${LINK_PATH}/skills/${s})"
+    else
+      fail "skill: ${s} (missing in ${LINK_PATH}/skills/${s})"
+      errors=$((errors + 1))
+    fi
+  done
 
   # 4. Validate agy-harness plugin manifest strictly
   if command -v agy >/dev/null 2>&1; then

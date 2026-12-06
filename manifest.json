@@ -43,6 +43,16 @@
       "path": "~/.gemini/config/skills/open-code-review-delegate",
       "source": "https://github.com/alibaba/open-code-review",
       "role": "Structured PR and git diff code review skill (host-agent delegate mode)"
+    },
+    {
+      "name": "qa-testing-mastery",
+      "path": "~/.gemini/config/plugins/agy-harness/skills/qa-testing-mastery",
+      "role": "End-to-end QA process, test design (EP/BVA/RTM), risk-based release sign-off, and Agentic QA + MCP"
+    },
+    {
+      "name": "software-testing-playwright",
+      "path": "~/.gemini/config/plugins/agy-harness/skills/software-testing-playwright",
+      "role": "Playwright E2E/API test automation, mocking, edge cases, XSS, accessibility, and POM"
     }
   ],
   "binaries": [
