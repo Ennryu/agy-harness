@@ -46,6 +46,7 @@ run_test "bash -n setup.sh" bash -n "${REPO_DIR}/setup.sh"
 run_test "bash -n test.sh"  bash -n "${REPO_DIR}/test.sh"
 if command -v python3 >/dev/null 2>&1; then
   run_test "python3 ast.parse config/statusline.py" python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())' "${REPO_DIR}/config/statusline.py"
+  run_test "python3 ast.parse hooks/workflow-gates.py" python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())' "${REPO_DIR}/hooks/workflow-gates.py"
 fi
 
 # 2. JSON validity & cross-file consistency (manifest <-> setup.sh, README.md, rules/AGENTS.md)
@@ -104,6 +105,72 @@ if command -v python3 >/dev/null 2>&1; then
     pass "statusline.py handles non-dict and invalid stdin safely"
   else
     fail "statusline.py handles non-dict and invalid stdin safely"
+  fi
+
+  if python3 - "${REPO_DIR}/hooks/workflow-gates.py" "$TMP_HOME" <<'PY'
+import json, os, subprocess, sys
+
+hook, tmp = sys.argv[1], sys.argv[2]
+tx = os.path.join(tmp, "transcript.jsonl")
+
+def run(payload):
+    r = subprocess.run([sys.executable, hook], input=json.dumps(payload), text=True, capture_output=True, check=True)
+    return json.loads(r.stdout)
+
+def write_tx(lines):
+    with open(tx, "w", encoding="utf-8") as f:
+        for obj in lines:
+            f.write(json.dumps(obj) + "\n")
+
+# 1. fe-gate denies without FE skill, allows after reading impeccable/SKILL.md
+write_tx([{"type": "USER_INPUT", "content": "fix button"}])
+assert run({"hookEventName": "PreToolUse", "transcriptPath": tx, "cwd": "/repo", "toolCall": {"name": "edit_file", "args": {"Path": "/repo/Button.tsx"}}})["decision"] == "deny"
+write_tx([
+    {"type": "USER_INPUT", "content": "fix button"},
+    {"type": "PLANNER_RESPONSE", "tool_calls": [{"name": "read_file", "args": {"Path": '"/home/u/.gemini/skills/impeccable/SKILL.md"'}}]},
+])
+assert run({"hookEventName": "PreToolUse", "transcriptPath": tx, "cwd": "/repo", "toolCall": {"name": "edit_file", "args": {"Path": "/repo/Button.tsx"}}})["decision"] == "allow"
+
+# 2. size-gate denies on 3rd distinct file & 3rd repeat edit; allows in .worktrees/ or with quick bypass
+write_tx([
+    {"type": "USER_INPUT", "content": "refactor"},
+    {"type": "PLANNER_RESPONSE", "tool_calls": [
+        {"name": "edit_file", "args": {"Path": '"/repo/a.py"'}},
+        {"name": "edit_file", "args": {"Path": '"/repo/b.py"'}},
+    ]},
+])
+assert run({"hookEventName": "PreToolUse", "transcriptPath": tx, "cwd": "/repo", "lastUserInput": "refactor", "toolCall": {"name": "edit_file", "args": {"Path": "/repo/c.py"}}})["decision"] == "deny"
+assert run({"hookEventName": "PreToolUse", "transcriptPath": tx, "cwd": "/repo", "lastUserInput": "quick refactor", "toolCall": {"name": "edit_file", "args": {"Path": "/repo/c.py"}}})["decision"] == "allow"
+assert run({"hookEventName": "PreToolUse", "transcriptPath": tx, "cwd": "/repo", "lastUserInput": "refactor", "toolCall": {"name": "edit_file", "args": {"Path": "/repo/.worktrees/1-fix/c.py"}}})["decision"] == "allow"
+write_tx([
+    {"type": "USER_INPUT", "content": "fix a"},
+    {"type": "PLANNER_RESPONSE", "tool_calls": [
+        {"name": "edit_file", "args": {"Path": '"/repo/a.py"'}},
+        {"name": "edit_file", "args": {"Path": '"/repo/a.py"'}},
+    ]},
+])
+assert run({"hookEventName": "PreToolUse", "transcriptPath": tx, "cwd": "/repo", "lastUserInput": "fix a", "toolCall": {"name": "edit_file", "args": {"Path": "/repo/a.py"}}})["decision"] == "deny"
+
+# 3. verify-gate continues when code edited without check, stops after run_command or continuationActive
+write_tx([
+    {"type": "USER_INPUT", "content": "fix a"},
+    {"type": "PLANNER_RESPONSE", "tool_calls": [{"name": "edit_file", "args": {"Path": '"/repo/a.py"'}}]},
+])
+assert run({"hookEventName": "Stop", "transcriptPath": tx, "cwd": "/repo", "terminationReason": "NO_TOOL_CALL", "continuationActive": False})["decision"] == "continue"
+assert run({"hookEventName": "Stop", "transcriptPath": tx, "cwd": "/repo", "terminationReason": "NO_TOOL_CALL", "continuationActive": True}) == {}
+write_tx([
+    {"type": "USER_INPUT", "content": "fix a"},
+    {"type": "PLANNER_RESPONSE", "tool_calls": [
+        {"name": "edit_file", "args": {"Path": '"/repo/a.py"'}},
+        {"name": "run_command", "args": {"CommandLine": "pytest"}},
+    ]},
+])
+assert run({"hookEventName": "Stop", "transcriptPath": tx, "cwd": "/repo", "terminationReason": "NO_TOOL_CALL", "continuationActive": False}) == {}
+PY
+  then
+    pass "workflow-gates.py enforces fe-gate, size-gate, and verify-gate"
+  else
+    fail "workflow-gates.py enforces fe-gate, size-gate, and verify-gate"
   fi
 fi
 

@@ -25,7 +25,7 @@ After `install`, start a **new `agy` session** so Antigravity loads all hooks, M
 
 | Layer | Component | Role | Auto-Installed By `setup.sh` |
 | :--- | :--- | :--- | :--- |
-| **Conductor** | `agy-harness` (this repo) | Unified routing & workflow escalation rules | Symlink to `~/.gemini/config/plugins/agy-harness` |
+| **Conductor** | `agy-harness` (this repo) | Unified routing rules + Hard Workflow Gates (`hooks.json`: `fe-gate`, `size-gate`, `verify-gate`) | Symlink to `~/.gemini/config/plugins/agy-harness` |
 | **Speed & Tokens** | `agy-fast` | Batched search/outline/edits/checks + `SessionStart` snapshot | Official `install.sh` |
 | **Shell Hygiene** | `rtk` | `PreToolUse` hook condensing noisy `run_command` output | Official `install.sh` + `rtk init -g --agent antigravity` |
 | **AST Search & Refactor** | `ast-grep` | Zero-daemon Rust CLI for AST-aware symbol search & structural edits | `npm install -g @ast-grep/cli` |

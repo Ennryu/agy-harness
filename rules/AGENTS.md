@@ -6,9 +6,9 @@ Unified routing and conflict-resolution rules coordinating your lightweight Anti
 
 | Task Type | Process Owner | Code Discipline |
 | :--- | :--- | :--- |
-| **Small / normal coding or bug fix** | `ponytail` (no unrequested specs/worktrees) | `ponytail` (smallest complete diff, check callers/tests) |
-| **Large / architectural / multi-step task** | `gauntlet` (`brainstorm → spec → worktree → test → PR`) | `ponytail` applies *inside* implementation (clean minimal code, never skip `gauntlet` gates) |
-| **Frontend / UI / UX / design task** | `impeccable` (visual craft, UX, design system) + `modern-web-guidance` (modern HTML/CSS/DOM/a11y/perf patterns & MV3) | `ponytail` applies to code structure (reuse tokens/components, no bloated wrappers; never cut UI craft or required fallbacks) |
+| **Small / normal coding or bug fix** | `ponytail` (1–2 files, no unrequested specs/worktrees) | `ponytail` (smallest complete diff, verify after last edit) |
+| **Large / multi-file (`>=3` files or `>=3` repeat edits) task** | `gauntlet` (`brainstorm → spec → worktree → test → PR`; enforced by `size-gate` hook outside `.worktrees/`, bypass with `quick`/`ponytail`) | `ponytail` applies *inside* implementation (clean minimal code, never skip `gauntlet` gates) |
+| **Frontend / UI / UX / design task** | `impeccable` + `modern-web-guidance` (enforced by `fe-gate` hook before editing `.tsx/.jsx/.vue/.svelte/.html/.css/.astro`) | `ponytail` applies to code structure (reuse tokens/components, no bloated wrappers; never cut UI craft or required fallbacks) |
 | **QA planning / Playwright E2E & API tests** | `qa-testing-mastery` (QA plan/EP/BVA/RTM/sign-off) + `software-testing-playwright` (Playwright UI/API/mocking/a11y) | `ponytail` applies to test code (lean, deterministic tests; no flaky abstractions) |
 | **Code review / repo audit** | `open-code-review-delegate` (PR/diff) or `ponytail-review` / `ponytail-audit` | Backed by `agy-fast` (`batch_search` `git` + `text`) and `ast-grep` for callers & impact |
 
