@@ -41,9 +41,12 @@ run_test() {
 
 echo "=== agy-harness tests ==="
 
-# 1. Shell syntax
+# 1. Shell & script syntax
 run_test "bash -n setup.sh" bash -n "${REPO_DIR}/setup.sh"
 run_test "bash -n test.sh"  bash -n "${REPO_DIR}/test.sh"
+if command -v python3 >/dev/null 2>&1; then
+  run_test "python3 ast.parse config/statusline.py" python3 -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())' "${REPO_DIR}/config/statusline.py"
+fi
 
 # 2. JSON validity & cross-file consistency (manifest <-> setup.sh, README.md, rules/AGENTS.md)
 if node -e '
@@ -88,6 +91,21 @@ fi
 # 4. Isolated $HOME smoke tests (no network, no side effects on real $HOME)
 TMP_HOME="$(mktemp -d)"
 trap 'rm -rf "$TMP_HOME"' EXIT
+
+if command -v python3 >/dev/null 2>&1; then
+  if out="$(printf '{"model":{"display_name":"TestModel"},"context_window":{"used_percentage":42}}' | XDG_CACHE_HOME="$TMP_HOME" python3 "${REPO_DIR}/config/statusline.py")" \
+    && [[ "$out" == *"TestModel"* ]] && [[ "$out" == *"42%"* ]]; then
+    pass "statusline.py renders valid stdin JSON"
+  else
+    fail "statusline.py renders valid stdin JSON"
+  fi
+  if printf 'null' | XDG_CACHE_HOME="$TMP_HOME" python3 "${REPO_DIR}/config/statusline.py" >/dev/null 2>&1 \
+    && printf '{bad' | XDG_CACHE_HOME="$TMP_HOME" python3 "${REPO_DIR}/config/statusline.py" >/dev/null 2>&1; then
+    pass "statusline.py handles non-dict and invalid stdin safely"
+  else
+    fail "statusline.py handles non-dict and invalid stdin safely"
+  fi
+fi
 
 if HOME="$TMP_HOME" bash "${REPO_DIR}/setup.sh" invalid-cmd >/dev/null 2>&1; then
   fail "setup.sh rejects unknown subcommand"

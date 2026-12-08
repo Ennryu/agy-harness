@@ -71,6 +71,7 @@ cmd_doctor() {
   check_bin rg false
   check_bin rtk true || errors=$((errors + 1))
   check_bin ast-grep true || errors=$((errors + 1))
+  check_bin python3 false
   check_bin agy-auth false
 
   # 2. Plugins
@@ -111,6 +112,13 @@ cmd_doctor() {
       errors=$((errors + 1))
     fi
   done
+
+  # 3b. Statusline widget
+  if [ -x "${HOME}/.gemini/antigravity-cli/statusline.py" ]; then
+    ok "statusline: ${HOME}/.gemini/antigravity-cli/statusline.py"
+  else
+    warn "statusline: not installed at ${HOME}/.gemini/antigravity-cli/statusline.py"
+  fi
 
   # 4. Validate agy-harness plugin manifest strictly
   if command -v agy >/dev/null 2>&1; then
@@ -239,12 +247,20 @@ EOF
     ok "Installed fish wrapper -> ~/.config/fish/functions/agy.fish"
   fi
 
-  # 10. Apply portable Antigravity CLI settings (merge defaults without clobbering local overrides)
+  # 10. Apply portable Antigravity CLI settings & statusline widget (merge defaults without clobbering local overrides)
+  if [ -f "${REPO_DIR}/config/statusline.py" ]; then
+    local statusline_dst="${HOME}/.gemini/antigravity-cli/statusline.py"
+    mkdir -p "$(dirname "$statusline_dst")"
+    chmod +x "${REPO_DIR}/config/statusline.py"
+    ln -sfn "${REPO_DIR}/config/statusline.py" "$statusline_dst"
+    ok "Linked statusline widget -> $statusline_dst"
+  fi
   if [ -f "${REPO_DIR}/config/settings.json" ] && command -v node >/dev/null 2>&1; then
     local agy_settings="${HOME}/.gemini/antigravity-cli/settings.json"
     mkdir -p "$(dirname "$agy_settings")"
     node -e '
       const fs = require("fs");
+      const os = require("os");
       const [src, dst] = process.argv.slice(1);
       const defaults = JSON.parse(fs.readFileSync(src, "utf8"));
       const current = fs.existsSync(dst) ? JSON.parse(fs.readFileSync(dst, "utf8")) : {};
@@ -252,9 +268,15 @@ EOF
         ...(defaults.permissions?.allow || []),
         ...(current.permissions?.allow || [])
       ]));
+      const statusLine = current.statusLine?.command
+        ? current.statusLine
+        : defaults.statusLine
+          ? { ...defaults.statusLine, command: defaults.statusLine.command.replace(/^~/, os.homedir()) }
+          : undefined;
       const merged = {
         ...defaults,
         ...current,
+        ...(statusLine ? { statusLine } : {}),
         permissions: { ...(defaults.permissions || {}), ...(current.permissions || {}), allow: mergedAllow }
       };
       fs.writeFileSync(dst, JSON.stringify(merged, null, 2) + "\n", { mode: 0o600 });

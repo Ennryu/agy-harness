@@ -21,5 +21,10 @@
   },
   "queuedMessages": "send-immediately",
   "runningLightSpeed": "fast",
-  "showThinking": true
+  "showThinking": true,
+  "statusLine": {
+    "type": "command",
+    "command": "~/.gemini/antigravity-cli/statusline.py",
+    "enabled": true
+  }
 }
